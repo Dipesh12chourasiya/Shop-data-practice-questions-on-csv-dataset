@@ -28,3 +28,21 @@ else 0 end))/count(*))*100 from payments;
 select customer_state ,count(customer_id) as numberOfCustomer
 from customers group by customer_state;
 
+
+-- Intermediate Queries
+-- 1. Calculate the number of orders per month in 2018.
+select monthname(order_purchase_timestamp) months, count(order_id) order_count
+from orders where year(order_purchase_timestamp) = 2018
+group by months;
+
+-- 2. Find the average number of products per order, grouped by customer city.
+with count_per_order as 
+(select orders.order_id, orders.customer_id, count(order_items.order_id) as oc
+from orders join order_items
+on orders.order_id = order_items.order_id
+group by orders.order_id, orders.customer_id)
+
+select customers.customer_city, round(avg(count_per_order.oc),2) average_orders
+from customers join count_per_order
+on customers.customer_id = count_per_order.customer_id
+group by customers.customer_city order by average_orders desc
